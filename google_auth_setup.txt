@@ -1,0 +1,78 @@
+Google Drive API Auth Setup
+===========================
+
+You only need to do this once. After the first login the token is cached
+and the script runs silently forever.
+
+
+STEP 1 — Create a Google Cloud project
+---------------------------------------
+1. Go to https://console.cloud.google.com/
+2. Click the project dropdown at the very top of the page
+3. Click "New Project"
+4. Give it any name (e.g. "backup-script") and click Create
+5. Wait a few seconds for it to be created, then make sure it's selected
+   in the dropdown
+
+
+STEP 2 — Enable the Google Drive API
+--------------------------------------
+1. In the left sidebar go to APIs & Services > Library
+2. Search for "Google Drive API"
+3. Click it, then click Enable
+
+
+STEP 3 — Create OAuth credentials
+-----------------------------------
+1. Go to APIs & Services > Credentials
+2. Click "+ Create Credentials" at the top > OAuth 2.0 Client ID
+3. If it asks you to configure a consent screen first, do this:
+     - Choose "External"
+     - Fill in an App name (anything, e.g. "backup")
+     - Fill in your email for the support email field
+     - Skip everything else on that page and click Save and Continue
+     - Skip the Scopes page (just click Save and Continue)
+     - Skip the Test Users page for now (click Save and Continue)
+     - Click Back to Dashboard
+   Then go back to Credentials > + Create Credentials > OAuth 2.0 Client ID
+4. For Application type choose "Desktop app"
+5. Click Create
+6. Click "Download JSON" on the confirmation popup
+7. Save the file as client_secret.json in the same folder as the script
+
+
+STEP 4 — Add yourself as a test user
+--------------------------------------
+This is required or Google will block the login with "Access denied".
+
+1. Go to https://console.cloud.google.com/auth/audience
+   (or APIs & Services > OAuth consent screen, then find the Audience section)
+2. Scroll down to "Test users"
+3. Click "+ Add users"
+4. Enter your Gmail address (the one you want to back up)
+5. Click Save
+
+
+STEP 5 — Run the script
+------------------------
+Run the script with --credentials pointing at the file you downloaded:
+
+    ./backup_gd.py --credentials client_secret.json --src-file sources.txt
+
+A browser tab will open. Log in with your Google account and click Allow.
+You may see a warning saying the app is unverified — click "Advanced" and
+then "Go to [app name] (unsafe)". This is normal for personal scripts.
+
+After you approve, the token is saved to token.json automatically.
+Every run after this will skip the browser entirely.
+
+
+NOTES
+------
+- token.json contains your login session — keep it private, don't commit
+  it to git
+- client_secret.json also contains sensitive info — same deal
+- If you ever want to log in as a different account, just delete token.json
+  and run the script again
+- This is completely free — the Drive API free quota is far more than any
+  personal backup script will ever use
